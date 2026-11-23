@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUANTO FALTA PRO PATCH? · AION 2 · 25/11</title>
+<meta name="description" content="Countdown (meme) pro patch de quarta, 25/11, do AION 2. 12 Sync Stones, Kina de RMT confiscada e Easy Mode que não é casa.">
+<meta property="og:title" content="QUANTO FALTA PRO PATCH DE QUARTA?">
+<meta property="og:description" content="Countdown oficial-não-oficial do patch de 25/11 do AION 2. Kina negativa inclusa.">
+<meta name="theme-color" content="#0b0714">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0714; --bg2:#160c26; --ink:#f4efe6; --muted:#a99cbf;
+    --abyss:#8a5cff; --elyos:#ffd447; --asmo:#ff3d7f; --teal:#3ff2c8;
+    --card:#1b1030; --line:#2d1d4a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Space Mono",ui-monospace,monospace; line-height:1.5;
+    overflow-x:hidden;
+  }
+  body::before{ /* abyss glow */
+    content:""; position:fixed; inset:-20vmax; z-index:-2;
+    background:
+      radial-gradient(40vmax 30vmax at 15% 10%, #3b1a7a88, transparent 60%),
+      radial-gradient(35vmax 30vmax at 90% 30%, #7a1a4a66, transparent 60%),
+      radial-gradient(50vmax 40vmax at 50% 110%, #0f5c5066, transparent 60%);
+    animation:drift 18s ease-in-out infinite alternate;
+  }
+  body::after{ /* scanline/noise */
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.07;
+    background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);
+  }
+  @keyframes drift{to{transform:translate(3vmax,-2vmax) rotate(4deg)}}
+
+  .meme{font-family:Anton,Impact,"Arial Black",sans-serif; text-transform:uppercase; letter-spacing:.02em;
+    color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; text-shadow:3px 3px 0 #000;}
+
+  /* ticker */
+  .ticker{background:var(--elyos); color:#000; overflow:hidden; white-space:nowrap; border-bottom:3px solid #000;
+    font-family:Anton,Impact,sans-serif; font-size:1.05rem; letter-spacing:.06em}
+  .ticker span{display:inline-block; padding:.45rem 0; animation:tick 40s linear infinite}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  main{max-width:1100px; margin:0 auto; padding:0 1.25rem 4rem}
+
+  /* hero */
+  .hero{text-align:center; padding:3.5rem 0 2rem; position:relative}
+  .kicker{display:inline-block; background:#b8124a; color:#fff; font-family:Bungee,sans-serif; font-size:.8rem;
+    padding:.3rem .7rem; border:2px solid #000; box-shadow:4px 4px 0 #000; transform:rotate(-2deg)}
+  .hero h1{font-size:clamp(2.6rem,8vw,6.2rem); line-height:.95; margin:1.2rem 0 .4rem}
+  .hero h1 .hl{color:var(--elyos)}
+  .sub{color:var(--muted); max-width:640px; margin:0 auto; font-size:.95rem}
+
+  .clock{display:flex; justify-content:center; gap:clamp(.4rem,2vw,1.2rem); margin:2.2rem 0 1rem; flex-wrap:wrap}
+  .unit{background:var(--card); border:3px solid #000; box-shadow:6px 6px 0 var(--abyss); padding:.9rem .6rem .5rem;
+    min-width:clamp(78px,18vw,150px); position:relative}
+  .unit:nth-child(2){box-shadow:6px 6px 0 var(--asmo)}
+  .unit:nth-child(3){box-shadow:6px 6px 0 var(--teal)}
+  .unit:nth-child(4){box-shadow:6px 6px 0 var(--elyos)}
+  .num{font-family:Bungee,sans-serif; font-size:clamp(2.4rem,9vw,5.4rem); line-height:1; font-variant-numeric:tabular-nums}
+  .lbl{font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.15em; margin-top:.35rem}
+  .unit.tick .num{animation:bump .25s ease-out}
+  @keyframes bump{50%{transform:scale(1.08) rotate(-2deg)}}
+
+  .status{font-family:Bungee,sans-serif; font-size:clamp(1rem,2.6vw,1.35rem); margin:.6rem 0 0}
+  .status.off{color:var(--asmo)}
+  .status.live{color:var(--teal)}
+
+  .times{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin:1.4rem 0 .4rem}
+  .chip{border:2px solid var(--line); background:#ffffff08; padding:.35rem .7rem; font-size:.82rem}
+  .chip b{color:var(--elyos)}
+
+  .bar-wrap{max-width:720px; margin:1.6rem auto 0; text-align:left}
+  .bar-top{display:flex; justify-content:space-between; font-size:.78rem; color:var(--muted)}
+  .bar{height:28px; border:3px solid #000; background:#000; box-shadow:4px 4px 0 var(--abyss); position:relative; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(45deg,var(--teal) 0 14px,#2bc9a3 14px 28px);
+    transition:width 1s linear; animation:stripes 1s linear infinite; background-size:40px 40px}
+  @keyframes stripes{to{background-position:40px 0}}
+  .bar span{position:absolute; inset:0; display:grid; place-items:center; font-family:Bungee,sans-serif; font-size:.8rem; color:#fff;
+    text-shadow:1px 1px 0 #000}
+
+  /* sections */
+  section{margin-top:4.5rem}
+  h2{font-size:clamp(1.8rem,5vw,3rem); margin:0 0 .3rem}
+  .h2sub{color:var(--muted); margin:0 0 1.6rem; font-size:.9rem}
+
+  /* meme grid */
+  .memes{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1.6rem}
+  .card{background:#000; border:3px solid #000; box-shadow:8px 8px 0 var(--line); transform:rotate(var(--r,0deg));
+    transition:transform .2s, box-shadow .2s}
+  .card:hover{transform:rotate(0) scale(1.03); box-shadow:10px 10px 0 var(--abyss)}
+  .panel{aspect-ratio:1/1; position:relative; display:flex; flex-direction:column; justify-content:space-between; align-items:center;
+    padding:.8rem; text-align:center; overflow:hidden; background:var(--bg-p,linear-gradient(160deg,#3b1a7a,#120a22))}
+  .panel .emo{font-size:clamp(4.5rem,13vw,6.5rem); filter:drop-shadow(4px 6px 0 #0008); line-height:1}
+  .panel .top,.panel .bot{font-size:clamp(1.15rem,2.6vw,1.45rem); line-height:1.08; width:100%}
+  .split{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; aspect-ratio:1/1; background:#fff}
+  .split > div{display:grid; place-items:center; padding:.5rem; font-family:Anton,Impact,sans-serif; text-transform:uppercase; text-align:center; line-height:1.05}
+  .split .e{font-size:3.6rem; background:#ffe9a8}
+  .split .e.yes{background:#c9ffe9}
+  .split .t{color:#111; font-size:1.05rem; background:#fff}
+  .cap{background:var(--card); padding:.6rem .8rem; font-size:.74rem; color:var(--muted); border-top:3px solid #000}
+  .cap b{color:var(--ink)}
+
+  /* patch notes */
+  .notes{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.2rem}
+  .note{background:var(--card); border:2px solid var(--line); padding:1rem 1.1rem; position:relative}
+  .note h3{font-family:Bungee,sans-serif; font-size:1rem; margin:0 0 .5rem; color:var(--elyos)}
+  .note ul{margin:0; padding-left:1.1rem; font-size:.85rem}
+  .note li{margin:.25rem 0}
+  .note .tr{display:block; color:var(--teal); font-size:.78rem; margin-top:.6rem; border-top:1px dashed var(--line); padding-top:.5rem}
+
+  /* bingo */
+  .bingo{display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; max-width:720px}
+  .bingo button{aspect-ratio:1/1; background:var(--card); color:var(--ink); border:2px solid var(--line);
+    font:inherit; font-size:clamp(.62rem,1.6vw,.82rem); padding:.4rem; cursor:pointer; position:relative; line-height:1.25}
+  .bingo button:hover{border-color:var(--abyss)}
+  .bingo button.on{background:#b8124a; color:#fff; border-color:#000; box-shadow:4px 4px 0 #000}
+  .bingo button.on::after{content:"✕"; position:absolute; inset:0; display:grid; place-items:center; font-size:4rem;
+    color:#0005; font-family:Anton,sans-serif; pointer-events:none}
+  .bingo-msg{font-family:Bungee,sans-serif; margin-top:1rem; min-height:1.6em; color:var(--elyos)}
+  .row{display:flex; gap:2.5rem; flex-wrap:wrap; align-items:flex-start}
+  .row > div{flex:1 1 300px}
+
+  /* f5 */
+  .f5{font-family:Bungee,sans-serif; font-size:2.2rem; background:var(--elyos); color:#000; border:3px solid #000;
+    box-shadow:6px 6px 0 #000; padding:1rem 2rem; cursor:pointer; transition:transform .05s}
+  .f5:active{transform:translate(4px,4px); box-shadow:2px 2px 0 #000}
+  .f5-count{font-family:Bungee,sans-serif; font-size:3rem; margin:1rem 0 0; color:var(--teal)}
+  .f5-msg{min-height:3em; color:var(--muted)}
+
+  /* roadmap */
+  .road{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem}
+  .stop{border-left:4px solid var(--abyss); padding:.3rem 0 .3rem 1rem}
+  .stop .d{font-family:Bungee,sans-serif; color:var(--elyos)}
+  .stop p{margin:.2rem 0; font-size:.85rem}
+  .stop small{color:var(--muted)}
+
+  footer{text-align:center; color:var(--muted); font-size:.72rem; padding:3rem 1rem 2rem; border-top:2px dashed var(--line); margin-top:5rem}
+
+  .confetti{position:fixed; top:-40px; font-size:1.8rem; pointer-events:none; z-index:50; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true"><span id="tickerText"></span></div>
+
+<main>
+  <header class="hero">
+    <span class="kicker">PATCH DE QUARTA · 25/11 · OFICIAL (DA ZOEIRA)</span>
+    <h1 class="meme">Quanto falta pro<br><span class="hl">patch</span> de quarta?</h1>
+    <p class="sub">Contagem regressiva até os servidores voltarem depois da manutenção de 25/11. Horários em UTC e já convertidos pro seu fuso. Lag não incluso (ou incluso, se você é da EU).</p>
+
+    <div class="clock" role="timer" aria-live="off">
+      <div class="unit"><div class="num" id="d">--</div><div class="lbl">dias</div></div>
+      <div class="unit"><div class="num" id="h">--</div><div class="lbl">horas</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="lbl">min</div></div>
+      <div class="unit"><div class="num" id="s">--</div><div class="lbl">seg</div></div>
+    </div>
+    <p class="status" id="status">carregando a fila de login...</p>
+
+    <div class="times">
+      <span class="chip">🔧 Manutenção: <b>06:30–09:30 UTC</b></span>
+      <span class="chip">🟢 Alvo do countdown: <b>10:00 UTC</b> (07:00 Brasília)</span>
+      <span class="chip">📍 No seu fuso: <b id="localTime">—</b></span>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-top"><span>último patch (18/11)</span><span>patch novo (25/11)</span></div>
+      <div class="bar"><i id="barFill"></i><span id="barTxt">0%</span></div>
+    </div>
+  </header>
+
+  <section id="memes">
+    <h2 class="meme">Memes do patch</h2>
+    <p class="h2sub">Baseados no que a comunidade tá chorando no r/aion2 e na live de hoje. Zero hotfix, 100% verdade.</p>
+    <div class="memes">
+
+      <figure class="card" style="--r:-1.5deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#5a1030,#1a0710)">
+          <div class="top meme">Comprou Kina no RMT</div>
+          <div class="emo">📉</div>
+          <div class="bot meme">Saldo: -48.000.000</div>
+        </div>
+        <figcaption class="cap"><b>Kina negativa:</b> a NC vai tomar de volta a Kina de RMT, mesmo que a conta fique no vermelho. Leilão bloqueado até pagar a dívida.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:1.2deg;margin:0">
+        <div class="split">
+          <div class="e">😒</div><div class="t">3 Sync Stones por semana</div>
+          <div class="e yes">😎</div><div class="t">12 Sync Stones por semana</div>
+        </div>
+        <figcaption class="cap"><b>Sync Stones x4:</b> missões semanais agora dão 12, não 3. Ainda não dá pra Heroic gear, mas já dá pra sonhar.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:-.8deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#0f3a5c,#07121f)">
+          <div class="top meme">Compensação pelo lag da EU</div>
+          <div class="emo">🐌</div>
+          <div class="bot meme">Chegando com 300ms de delay</div>
+        </div>
+        <figcaption class="cap"><b>Compensação EU:</b> todo mundo da EU ganha algo pelo lag. O que é, só nas patch notes de 25/11.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:1.8deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#2a5a1a,#0a1a07)">
+          <div class="top meme">"Easy Mode é um degrau,<br>não uma casa"</div>
+          <div class="emo">🏠</div>
+          <div class="bot meme">Eu já comprando móveis</div>
+        </div>
+        <figcaption class="cap"><b>Ludra Easy Mode:</b> a ideia é ser ponte pro Normal/Hard. Housing só em janeiro, mas a gente já decorou o Easy.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:-2deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#3a3a3a,#0d0d0d)">
+          <div class="top meme">Reportei 47 bots hoje</div>
+          <div class="emo">🤖</div>
+          <div class="bot meme">Bot nº 48: spawnou</div>
+        </div>
+        <figcaption class="cap"><b>Bots:</b> os bans continuam e vão ser mostrados publicamente. Continua reportando, guerreiro.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:1deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#6b4a00,#1f1500)">
+          <div class="top meme">Perdeu o Cerco de 3x0</div>
+          <div class="emo">🏅</div>
+          <div class="bot meme">Ganhou troféu de participação (+1 corredor)</div>
+        </div>
+        <figcaption class="cap"><b>Matchmaking:</b> servidor que perde o Artifact Siege por 3–0 ganha um Abyss Corridor extra na base.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:-1deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#5c0f0f,#1a0505)">
+          <div class="top meme">Brawler: classe com rage mode</div>
+          <div class="emo">😤</div>
+          <div class="bot meme">Eu, em rage mode desde o launch</div>
+        </div>
+        <figcaption class="cap"><b>Season 2 (16/12):</b> Brawler, de manopla e barra de fúria. Spoiler: a fúria é nossa.</figcaption>
+      </figure>
+
+      <figure class="card" style="--r:1.6deg;margin:0">
+        <div class="panel" style="--bg-p:linear-gradient(160deg,#3b1a7a,#0e0620)">
+          <div class="top meme">Time com 1 cara de RMT</div>
+          <div class="emo">🧹</div>
+          <div class="bot meme">Hall da Fama: quem?</div>
+        </div>
+        <figcaption class="cap"><b>Leaderboard:</b> times com jogador de RMT saem do ranking do Ludra Hard e do Hall of Fame. Os outros 7 agradecem.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <section id="notas">
+    <h2 class="meme">Patch notes (versão sem enrolação)</h2>
+    <p class="h2sub">Resumo da live de hoje, com tradução honesta embaixo.</p>
+    <div class="notes">
+      <div class="note">
+        <h3>💸 RMT</h3>
+        <ul>
+          <li>Kina de RMT confiscada a partir de 25/11 (e depois também)</li>
+          <li>Conta pode ficar com Kina negativa e perde o Leilão até voltar a zero</li>
+          <li>Time com jogador de RMT sai do leaderboard do Ludra Hard e do Hall of Fame</li>
+        </ul>
+        <span class="tr">Tradução: o cartão de crédito te traiu.</span>
+      </div>
+      <div class="note">
+        <h3>💎 Sync Stones</h3>
+        <ul>
+          <li>Missão semanal: 3 → 12 Sync Stones</li>
+          <li>Mais em eventos, Twitch drops e sorteios</li>
+        </ul>
+        <span class="tr">Tradução: assiste live pra ficar forte.</span>
+      </div>
+      <div class="note">
+        <h3>🔮 Stigma</h3>
+        <ul>
+          <li>5º slot de Stigma liberado</li>
+          <li>+50 shards via Shugo, Nightmare e Kina Shop</li>
+        </ul>
+        <span class="tr">Tradução: Shugo game de novo. E de novo.</span>
+      </div>
+      <div class="note">
+        <h3>⚔️ Conteúdo novo</h3>
+        <ul>
+          <li>Raid event da Decontamination Facility (3 semanas, status normalizado)</li>
+          <li>Dungeon diária nova com mais Kina</li>
+          <li>Nova rodada de Twitch drops + recompensas de Thanksgiving</li>
+        </ul>
+        <span class="tr">Tradução: semana cheia, chame os amigos (os que sobraram).</span>
+      </div>
+      <div class="note">
+        <h3>🐉 Ludra</h3>
+        <ul>
+          <li>Limite de tempo subiu pra 2 horas</li>
+          <li>Menos HP no Central Abyss Fusion Reactor</li>
+          <li>Easy Mode adicionado, Ludra fica até a Season 2</li>
+        </ul>
+        <span class="tr">Tradução: continua difícil, mas agora com rodinha.</span>
+      </div>
+      <div class="note">
+        <h3>🇪🇺 Compensação EU</h3>
+        <ul>
+          <li>Todo jogador da EU recebe compensação pelo lag</li>
+          <li>Detalhes nas patch notes de 25/11</li>
+        </ul>
+        <span class="tr">Tradução: aguarde (com ping de 280ms).</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="bingo">
+    <div class="row">
+      <div>
+        <h2 class="meme">Bingo da manutenção</h2>
+        <p class="h2sub">Marca o que acontecer na quarta. Fica salvo no seu navegador.</p>
+        <div class="bingo" id="bingoGrid"></div>
+        <div class="bingo-msg" id="bingoMsg"></div>
+      </div>
+      <div style="text-align:center">
+        <h2 class="meme">Simulador de F5</h2>
+        <p class="h2sub">Quantas vezes você já abriu o launcher pra ver se voltou.</p>
+        <button class="f5" id="f5">F5</button>
+        <p class="f5-count" id="f5Count">0</p>
+        <p class="f5-msg" id="f5Msg">Aperta. Você sabe que vai apertar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2 class="meme">E depois do patch?</h2>
+    <p class="h2sub">Roadmap da live, pra você já ir sofrendo por antecipação.</p>
+    <div class="road">
+      <div class="stop"><div class="d">25/11</div><p>Patch: RMT, Sync Stones, 5º Stigma, compensação EU</p><small>esta página</small></div>
+      <div class="stop"><div class="d">11/12</div><p>Live "Beyond the Abyss" com tudo da Season 2</p><small>pipoca obrigatória</small></div>
+      <div class="stop"><div class="d">16/12</div><p>Season 2: Brawler, mudança no macro de combate, Heroic gear</p><small>junta Sync Stone desde já</small></div>
+      <div class="stop"><div class="d">JAN</div><p>Housing: ilha pessoal com móveis craftáveis (só cosmético)</p><small>finalmente um lugar sem lag</small></div>
+      <div class="stop"><div class="d">+2–3 sem.</div><p>Pesquisa com a comunidade</p><small>hora de escrever "lag" em todos os campos</small></div>
+    </div>
+  </section>
+
+  <footer>
+    Página de fã, feita pra zoeira. Não tem nada a ver com a NCSOFT. Horários podem mudar, a manutenção pode estender e o patch pode atrasar (como sempre).<br>
+    Fontes: resumo da live (TCO Direct) e o humor do r/aion2.
+  </footer>
+</main>
+
+<script>
+(() => {
+  // Todos os horários em UTC. 25/11/2026: manutenção 06:30–09:30 UTC (03:30–06:30 Brasília); alvo 10:00 UTC (07:00 Brasília).
+  const MAINT_START = Date.UTC(2026, 10, 25, 6, 30);
+  const MAINT_END   = Date.UTC(2026, 10, 25, 9, 30);
+  const TARGET      = Date.UTC(2026, 10, 25, 10, 0);
+  const LAST_PATCH  = Date.UTC(2026, 10, 18, 9, 30);
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+
+  // ticker
+  const tick = "VEM PATCH ★ 12 SYNC STONES ★ KINA NEGATIVA PRA QUEM COMPROU ★ EASY MODE NÃO É CASA ★ CONTINUEM REPORTANDO BOTS ★ 5º STIGMA ★ BRAWLER VEM AÍ ★ COMPENSAÇÃO EU EM TRÂNSITO (300ms) ★ ";
+  $("tickerText").textContent = tick.repeat(4);
+
+  // horário local
+  try {
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+    $("localTime").textContent = fmt.format(new Date(TARGET));
+  } catch (e) { $("localTime").textContent = new Date(TARGET).toString(); }
+
+  const offMsgs = [
+    "🔧 SERVIDOR EM MANUTENÇÃO · vai tomar um café",
+    "🔧 OFFLINE · os bots também estão esperando (eles sempre logam primeiro)",
+    "🔧 MANUTENÇÃO · a NC tá contando sua Kina, aguarde",
+  ];
+  const liveMsgs = [
+    "🟢 PATCH NO AR · vai logar (e torcer pra não ter fila)",
+    "🟢 SERVIDOR ONLINE · confere se a Kina tá positiva",
+    "🟢 VOLTOU · se não voltou pra você, é extensão de manutenção 🙃",
+  ];
+  let last = {};
+
+  function setUnit(id, v) {
+    const el = $(id); const t = pad(v);
+    if (el.textContent !== t) { el.textContent = t; const u = el.parentElement; u.classList.remove("tick"); void u.offsetWidth; u.classList.add("tick"); }
+  }
+
+  let celebrated = false;
+  function render() {
+    const now = Date.now();
+    let diff = TARGET - now;
+    const status = $("status");
+    status.className = "status";
+
+    if (diff > 0) {
+      if (now < MAINT_START) {
+        const m = MAINT_START - now;
+        const hh = Math.floor(m / 3600000), mm = Math.floor(m / 60000) % 60, ss = Math.floor(m / 1000) % 60;
+        status.textContent = `⏳ Manutenção começa em ${hh}h ${pad(mm)}m ${pad(ss)}s · aproveita pra farmar`;
+      } else {
+        status.className = "status off";
+        const i = Math.floor(now / 15000) % offMsgs.length;
+        status.textContent = now < MAINT_END ? offMsgs[i] : "🟡 Era pra ter voltado (09:30 UTC)... margem de segurança da NC ativada";
+      }
+    } else {
+      status.className = "status live";
+      status.textContent = liveMsgs[Math.floor(now / 15000) % liveMsgs.length];
+      diff = now - TARGET; // conta pra cima depois do patch
+      if (!celebrated) { celebrated = true; confetti(); }
+    }
+
+    const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24, m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
+    setUnit("d", d); setUnit("h", h); setUnit("m", m); setUnit("s", s);
+
+    const p = Math.min(100, Math.max(0, (now - LAST_PATCH) / (TARGET - LAST_PATCH) * 100));
+    $("barFill").style.width = p + "%";
+    $("barTxt").textContent = p >= 100 ? "100% · PATCH INSTALADO" : (p > 99 ? "99% · TRAVADO EM 99% CLÁSSICO" : `${p.toFixed(2)}% · BAIXANDO PACIÊNCIA`);
+  }
+  render(); setInterval(render, 1000);
+
+  // bingo
+  const squares = [
+    "Manutenção estendida", "Fila de login", "Hotfix no mesmo dia", "Bot online antes de você",
+    "Compensação = 1 poção", "Lag na EU", "Patch notes saem DEPOIS do patch", "Alguém fica com Kina negativa",
+    "Launcher travado em 99%", "\"Server is full\"", "Easy Mode nerfado/buffado", "Post no Reddit: \"game is dead\"",
+    "Twitch drop não chega", "Rollback", "Shugo game fura fila", "Mensagem de desculpas da NC",
+  ];
+  const KEY = "aion-bingo-2511";
+  let marked = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+  const grid = $("bingoGrid");
+  squares.forEach((txt, i) => {
+    const b = document.createElement("button");
+    b.textContent = txt; b.setAttribute("aria-pressed", marked.has(i));
+    if (marked.has(i)) b.classList.add("on");
+    b.onclick = () => {
+      marked.has(i) ? marked.delete(i) : marked.add(i);
+      b.classList.toggle("on"); b.setAttribute("aria-pressed", marked.has(i));
+      localStorage.setItem(KEY, JSON.stringify([...marked]));
+      checkBingo(true);
+    };
+    grid.appendChild(b);
+  });
+  const lines = [];
+  for (let r = 0; r < 4; r++) lines.push([0,1,2,3].map(c => r*4+c));
+  for (let c = 0; c < 4; c++) lines.push([0,1,2,3].map(r => r*4+c));
+  lines.push([0,5,10,15], [3,6,9,12]);
+  let hadBingo = false;
+  function checkBingo(fromClick) {
+    const n = lines.filter(l => l.every(i => marked.has(i))).length;
+    $("bingoMsg").textContent = marked.size === 16 ? "CARTELA CHEIA. Desinstala e volta amanhã." :
+      n ? `BINGO! (${n} linha${n>1?"s":""}) · a NC nunca decepciona` :
+      marked.size ? `${marked.size}/16 marcados` : "";
+    if (n && !hadBingo && fromClick) confetti();
+    hadBingo = n > 0;
+  }
+  checkBingo(false);
+
+  // F5
+  const F5KEY = "aion-f5";
+  let f5 = +localStorage.getItem(F5KEY) || 0;
+  const f5Msgs = [
+    [1, "Ainda não voltou."], [5, "Não, ainda não."], [10, "Você sabe que o countdown tá ali em cima, né?"],
+    [20, "O launcher já te bloqueou mentalmente."], [35, "Os bots apertaram menos F5 que você."],
+    [50, "Parabéns, você agora é o bot."], [75, "A NC vai confiscar seus F5 como RMT."],
+    [100, "100 F5. Ganhou 1 Sync Stone imaginária. 💎"], [150, "Vai dormir. Sério."],
+  ];
+  function showF5() {
+    $("f5Count").textContent = f5;
+    const m = f5Msgs.filter(([n]) => f5 >= n).pop();
+    if (m) $("f5Msg").textContent = m[1];
+  }
+  $("f5").onclick = () => {
+    f5++; localStorage.setItem(F5KEY, f5); showF5();
+    if (f5 % 100 === 0) confetti();
+  };
+  showF5();
+
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const icons = ["💎","⚔️","🪙","🐉","✨","📉","🤖"];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti"; c.textContent = icons[i % icons.length];
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+      c.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+})();
+</script>
+</body>
+</html>
