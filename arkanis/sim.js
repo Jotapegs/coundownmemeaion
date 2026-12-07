@@ -1,9 +1,10 @@
 // Simulação da run: calcula, segundo a segundo, o que cada jogador faz e anima no mapa.
 //
 // Regras:
-// - Deslocamento a pé e por windstream com velocidade fixa; teleporte tem tempo de conjuração
+// - A pé, velocidade fixa; cada windstream tem a sua duração. Teleporte tem tempo de conjuração
 //   e só acontece depois que alguém ativou o kisk.
-// - Matar pack/boss é um trabalho em "segundos de 1 jogador": com 3 jogadores, vai 3x mais rápido.
+// - Pack é trabalho em "segundos de 1 jogador": com 3 jogadores, vai 3x mais rápido.
+// - Boss tem duração fixa de luta, contada a partir do momento em que o grupo dele está todo lá.
 // - Passo que mais de um jogador tem (mesmo pack ou boss) vira ponto de encontro:
 //   pack: quem chega já começa a limpar, mas ele só termina com o grupo todo lá.
 //   boss: só começa quando o grupo todo chegou.
@@ -15,18 +16,22 @@
   const $ = s => document.querySelector(s);
   const DT = 0.1;
   const MAX_T = 3600;
-  const TKEY = 'arkanis-tempos-v1';
+  const TKEY = 'arkanis-tempos-v2';
 
-  const DEFAULT_T = { walkCross: 30, streamMult: 3, kisk: 3, tp: 6, pack: 30, b1: 90, b2: 240, b3: 240 };
+  // Calibrado com a run real: Saint ativa o Kisk 4 em 2:10, Boss 2 cai em 2:13,
+  // teleporte de 5s, 3s a pé até o Boss 3 e 11s de luta.
+  const DEFAULT_T = { walkCross: 11, ws1: 58, ws2: 15, ws3: 36, kisk: 3, tp: 5, pack: 30, b1: 45, b2: 41.5, b3: 11 };
   const T_FIELDS = [
     ['walkCross', 'Cruzar o mapa a pé'],
-    ['streamMult', 'Windstream (vezes mais rápido)'],
+    ['ws1', 'Windstream 1'],
+    ['ws2', 'Windstream 2'],
+    ['ws3', 'Windstream 3'],
     ['kisk', 'Ativar kisk'],
     ['tp', 'Teleporte'],
-    ['pack', 'Pack (1 jogador)'],
-    ['b1', 'Boss 1 (1 jogador)'],
-    ['b2', 'Boss 2 (1 jogador)'],
-    ['b3', 'Boss 3 (1 jogador)']
+    ['pack', 'Pack (1 jogador sozinho)'],
+    ['b1', 'Luta do Boss 1'],
+    ['b2', 'Luta do Boss 2'],
+    ['b3', 'Luta do Boss 3']
   ];
   let T = loadTimings();
 
@@ -36,7 +41,7 @@
   }
 
   const fmt = s => {
-    const v = Math.max(0, Math.round(s));
+    const v = Math.max(0, Math.floor(s + 1e-6)); // como cronômetro: não arredonda para cima
     return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
   };
   const workFor = poi => (poi.type === 'pack' ? T.pack : (T[poi.id] ?? 120));
@@ -47,7 +52,12 @@
     const n = players.length;
     const active = C.activatedKisks();
     const walk = D.width / Math.max(1, T.walkCross);
-    const stream = walk * Math.max(1, T.streamMult);
+    const streamSpeed = {};
+    D.streams.forEach(st => {
+      const pts = [D.nodes[st.from], ...st.points, D.nodes[st.to]];
+      const len = pts.reduce((acc, p, i) => (i ? acc + C.dist(pts[i - 1], p) : 0), 0);
+      streamSpeed[st.id] = len / Math.max(1, T[st.id] ?? 30);
+    });
 
     const ringPos = (node, idx) => {
       const [x, y] = D.nodes[node];
@@ -86,7 +96,7 @@
 
     function buildPath(a, leg) {
       const pts = [{ p: a.pos, kind: 'walk' }];
-      leg.parts.forEach(part => C.offsetPolyline(part.pts, a.lane).forEach(p => pts.push({ p, kind: part.kind })));
+      leg.parts.forEach(part => C.offsetPolyline(part.pts, a.lane).forEach(p => pts.push({ p, kind: part.kind, sid: part.sid })));
       pts.push({ p: ringPos(leg.poi.node, a.idx), kind: 'walk' });
       const segs = [];
       let time = 0;
@@ -94,7 +104,7 @@
         const len = C.dist(pts[i - 1].p, pts[i].p);
         if (len < 0.01) continue;
         const kind = pts[i].kind;
-        const dur = len / (kind === 'stream' ? stream : walk);
+        const dur = len / (kind === 'stream' ? streamSpeed[pts[i].sid] : walk);
         segs.push({ a: pts[i - 1].p, b: pts[i].p, t0: time, dur, kind });
         time += dur;
       }
@@ -236,7 +246,8 @@
           }
           if (k.kind === 'kill' && k.startAt === null && k.present.size) k.startAt = t;
           const working = k.kind === 'boss' ? k.startAt !== null : k.present.size > 0;
-          if (working && k.rem > 0) { k.rem = Math.max(0, k.rem - DT * k.present.size); moved = true; }
+          // Pack divide entre quem está lá; boss tem duração fixa.
+          if (working && k.rem > 0) { k.rem = Math.max(0, k.rem - DT * (k.kind === 'boss' ? 1 : k.present.size)); moved = true; }
           if (k.rem <= 0 && all) {
             k.doneAt = t + DT;
             ev(t + DT, k.kind === 'boss' ? `${k.poi.name} derrotado` : `${k.poi.name} limpo`, null, k.poi.id);
@@ -464,8 +475,8 @@
     const box = $('#sim-timings');
     box.innerHTML = T_FIELDS.map(([k, label]) => `
       <label><span>${label}</span>
-        <input type="number" min="${k === 'streamMult' ? 1 : 0}" step="${k === 'streamMult' ? 0.5 : 1}" data-t="${k}" value="${T[k]}">
-        <em>${k === 'streamMult' ? 'x' : 's'}</em></label>`).join('') +
+        <input type="number" min="0" step="0.5" data-t="${k}" value="${T[k]}">
+        <em>s</em></label>`).join('') +
       '<button type="button" id="sim-reset-t" class="ghost">Voltar aos tempos padrão</button>';
     box.querySelectorAll('[data-t]').forEach(inp => inp.addEventListener('change', () => {
       const v = Number(inp.value);
@@ -496,4 +507,5 @@
   });
 
   buildTimingsForm();
+  window.ArkanisSim = { simulate, timings: () => T };
 })();

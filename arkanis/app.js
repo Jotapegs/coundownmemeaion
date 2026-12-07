@@ -54,14 +54,14 @@
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const polyLen = pts => pts.reduce((s, p, i) => (i ? s + dist(pts[i - 1], p) : 0), 0);
   const adj = {};
-  function addEdge(a, b, kind, pts) {
-    (adj[a] = adj[a] || []).push({ to: b, kind, pts, cost: polyLen(pts) * (kind === 'stream' ? 0.25 : 1) });
+  function addEdge(a, b, kind, pts, sid) {
+    (adj[a] = adj[a] || []).push({ to: b, kind, pts, sid, cost: polyLen(pts) * (kind === 'stream' ? 0.25 : 1) });
   }
   D.walk.forEach(([a, b]) => {
     addEdge(a, b, 'walk', [D.nodes[a], D.nodes[b]]);
     addEdge(b, a, 'walk', [D.nodes[b], D.nodes[a]]);
   });
-  D.streams.forEach(s => addEdge(s.from, s.to, 'stream', [D.nodes[s.from], ...s.points, D.nodes[s.to]]));
+  D.streams.forEach(s => addEdge(s.from, s.to, 'stream', [D.nodes[s.from], ...s.points, D.nodes[s.to]], s.id));
 
   function shortest(from, to) {
     if (from === to) return [];
@@ -112,8 +112,8 @@
       leg.parts = [];
       edges.forEach(e => {
         const last = leg.parts[leg.parts.length - 1];
-        if (last && last.kind === e.kind) last.pts.push(...e.pts.slice(1));
-        else leg.parts.push({ kind: e.kind, pts: e.pts.slice() });
+        if (last && last.kind === e.kind && last.sid === e.sid) last.pts.push(...e.pts.slice(1));
+        else leg.parts.push({ kind: e.kind, sid: e.sid, pts: e.pts.slice() });
       });
       cur = poi.node;
       return leg;
