@@ -3,7 +3,7 @@
 
   const D = window.ARKANIS;
   const NS = 'http://www.w3.org/2000/svg';
-  const STORE = 'arkanis-rotas-v1';
+  const STORE = 'arkanis-rotas-v2'; // v2: nova rota padrão
   const PALETTE = ['#F7D046', '#4FD1E8', '#FF6FA8', '#9BE36B', '#B28CFF'];
   const LANE = 5; // px de separação entre rotas que dividem o mesmo corredor
 
@@ -21,17 +21,17 @@
     goto:     { label: p => `Ir até ${p.name}`,          short: p => `vai até ${p.name.toLowerCase()}`,         types: ['pack', 'kisk', 'boss', 'start'] }
   };
 
-  // ---------------------------------------------------------------- exemplo
+  // ---------------------------------------------------------------- rota padrão
   const step = (action, target) => ({ id: uid(), action, target, estSec: null });
+  // Plano que abre por padrão no site (e no botão "Rota padrão").
   function examplePlayers() {
-    const late = [step('tp', 'k3'), step('kill', 'p6'), step('boss', 'b2'), step('tp', 'k4'), step('boss', 'b3')];
-    const clone = arr => arr.map(s => step(s.action, s.target));
+    const S = list => list.map(([a, t]) => step(a, t));
     return [
-      { name: 'Saint', steps: [step('activate', 'k2'), step('activate', 'k4'), step('wait', 'b3')] },
-      { name: 'UwU', steps: [step('kill', 'p5'), step('activate', 'k3'), step('kill', 'p6'), step('boss', 'b2'), step('tp', 'k4'), step('boss', 'b3')] },
-      { name: 'Nier', steps: [step('kill', 'p1'), step('kill', 'p2'), step('kill', 'p3'), step('kill', 'p4'), ...clone(late)] },
-      { name: 'Leirozi', steps: [step('kill', 'p1'), step('kill', 'p2'), step('kill', 'p3'), step('kill', 'p4'), ...clone(late)] },
-      { name: 'Suisei', steps: [step('activate', 'k1'), step('boss', 'b1'), ...clone(late)] }
+      { name: 'Saint', steps: S([['activate', 'k2'], ['activate', 'k4'], ['wait', 'b3']]) },
+      { name: 'UwU', steps: S([['activate', 'k3'], ['kill', 'p6'], ['boss', 'b2'], ['tp', 'k4'], ['boss', 'b3']]) },
+      { name: 'Nier', steps: S([['kill', 'p1'], ['kill', 'p2'], ['tp', 'k2'], ['kill', 'p5'], ['tp', 'k4'], ['boss', 'b3']]) },
+      { name: 'Leirozi', steps: S([['kill', 'p3'], ['kill', 'p4'], ['tp', 'k3'], ['kill', 'p6'], ['boss', 'b2'], ['tp', 'k4'], ['boss', 'b3']]) },
+      { name: 'Suisei', steps: S([['activate', 'k1'], ['boss', 'b1'], ['tp', 'k3'], ['kill', 'p6'], ['boss', 'b2'], ['tp', 'k4'], ['boss', 'b3']]) }
     ].map((p, i) => ({ id: uid(), color: PALETTE[i], visible: true, ...p }));
   }
 
@@ -47,7 +47,7 @@
     return null;
   }
   function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
-  function commit() { save(); render(); }
+  function commit() { save(); render(); window.dispatchEvent(new Event('arkanis:change')); }
   const selectedPlayer = () => state.players.find(p => p.id === state.selected) || null;
 
   // ---------------------------------------------------------------- grafo
@@ -582,7 +582,7 @@
 
   $('#layer-pois').addEventListener('click', e => {
     const g = e.target.closest('[data-poi]');
-    if (!g || panMoved) return;
+    if (!g || panMoved || document.body.classList.contains('mode-sim')) return;
     e.stopPropagation();
     openPopover(poiById[g.dataset.poi], e.clientX, e.clientY);
   });
@@ -647,11 +647,11 @@
   $('#toggle-streams').addEventListener('change', e => { state.showStreams = e.target.checked; commit(); });
 
   document.querySelector('[data-act="example"]').addEventListener('click', () => {
-    if (hasRoutes() && !confirm('Substituir o plano atual pelo exemplo?')) return;
+    if (hasRoutes() && !confirm('Substituir o plano atual pela rota padrão?')) return;
     state.players = examplePlayers();
     state.selected = null;
     commit();
-    toast('Exemplo carregado');
+    toast('Rota padrão carregada');
   });
   document.querySelector('[data-act="clear"]').addEventListener('click', () => {
     if (!confirm('Apagar os passos de todos os jogadores? Os nomes e cores ficam.')) return;
@@ -711,6 +711,14 @@
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+
+  // Peças usadas pela simulação (sim.js).
+  window.ArkanisCore = {
+    LANE, ACTIONS, poiById, el, dist,
+    computeRoute, offsetPolyline, activatedKisks, ringRadius,
+    getState: () => state,
+    select(id) { state.selected = id; commit(); }
+  };
 
   drawPois();
   render();

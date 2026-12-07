@@ -303,3 +303,97 @@ button.danger:hover { border-color: var(--ember); }
   .mapwrap { height: 96vw; flex: none; }
   .topbar { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- modos ---------- */
+.modes { display: flex; gap: 0; margin-right: auto; margin-left: 24px; }
+.modes button { border-radius: 0; }
+.modes button:first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.modes button:last-child { border-radius: 0 var(--radius-s) var(--radius-s) 0; border-left: 0; }
+.modes button[aria-pressed="true"] { background: var(--ether); border-color: var(--ether); color: #1a1408; font-weight: 600; }
+
+body:not(.mode-sim) .simpanel,
+body:not(.mode-sim) .simbar { display: none; }
+body.mode-sim .actions,
+body.mode-sim .roster,
+body.mode-sim .editor,
+body.mode-sim .legend,
+body.mode-sim #layer-badges { display: none; }
+body.mode-sim .route { opacity: .22; }
+body.mode-sim .route .walk { animation: none; stroke-dasharray: none; }
+body.mode-sim .poi { cursor: default; }
+
+/* ---------- simulação: mapa ---------- */
+.poi .mob { transition: opacity .4s, fill .4s; }
+.poi.sim-cleared .mob { opacity: .2; fill: #6b7a80; }
+.poi-kisk.sim-on .poi-ring { opacity: 1; stroke: #c9a2ff; stroke-width: 3; filter: url(#glow); }
+.poi.sim-dead .boss-shape { fill: #1d2427; stroke: #6b7a80; }
+.poi.sim-dead .boss-num { fill: #6b7a80; }
+
+.sim-task { display: none; }
+.sim-task.is-on { display: inline; }
+.sim-task-bg { fill: none; stroke: rgba(232, 228, 216, .14); stroke-width: 6; }
+.sim-task-arc { fill: none; stroke-width: 6; stroke-linecap: round; }
+.sim-task-kill .sim-task-arc { stroke: var(--ember); }
+.sim-task-boss .sim-task-arc { stroke: var(--ether); }
+
+.sim-trail { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.sim-token circle { stroke: #061016; stroke-width: 2.5; }
+.sim-token text { font: 700 12px var(--font-ui); fill: #0c1418; text-anchor: middle; dominant-baseline: central; }
+
+.simbar {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: rgba(12, 26, 33, .92);
+  border: 1px solid #1f3b47;
+  border-radius: var(--radius-m);
+  font-size: 13px; color: var(--muted);
+}
+.simbar #sim-play { min-width: 96px; background: var(--ether); border-color: var(--ether); color: #1a1408; font-weight: 600; }
+.simbar input[type="range"] { flex: 1; min-width: 80px; accent-color: var(--ether); }
+.simbar label { display: flex; align-items: center; gap: 6px; }
+.simbar select { background: #0f2129; border: 1px solid #2b4f5e; border-radius: var(--radius-s); padding: 4px 6px; }
+
+/* ---------- simulação: painel ---------- */
+.simpanel { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.simpanel h3 { font: 400 16px/1.2 var(--font-rune); color: var(--ether); margin: 6px 0 0; }
+.sim-clock { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sim-clock #sim-time { color: var(--text); font: 400 22px var(--font-rune); }
+.sim-result { margin: 0; color: var(--text); }
+.sim-result.is-warn { color: #ffb35c; }
+
+.sim-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sim-row {
+  display: grid; gap: 2px;
+  padding: 8px 10px 8px 14px;
+  border-radius: var(--radius-s);
+  background: #15303b;
+  position: relative;
+}
+.sim-row::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; background: var(--pc); }
+.sim-name { font-weight: 600; }
+.sim-status { font-size: 14px; color: var(--muted); }
+.sim-row[data-kind="task"] .sim-status,
+.sim-row[data-kind="act"] .sim-status { color: var(--text); }
+.sim-row[data-kind="wait"] .sim-status { color: #ffb35c; }
+.sim-bar { height: 4px; border-radius: 2px; background: #0f2129; overflow: hidden; margin-top: 4px; }
+.sim-bar i { display: block; height: 100%; width: 0; background: var(--pc); }
+
+.sim-events { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; display: grid; gap: 2px; font-size: 14px; }
+.sim-events li { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 3px 4px; border-radius: 4px; }
+.sim-events li.is-new { background: #183441; }
+.sim-events li.empty { display: block; color: var(--muted); }
+.sim-events time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sim-events span { border-left: 3px solid var(--pc, transparent); padding-left: 6px; }
+
+.sim-tdetails summary { cursor: pointer; font: 400 16px var(--font-rune); color: var(--ether); }
+.sim-tdetails .hint { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.sim-timings { display: grid; gap: 6px; }
+.sim-timings label { display: grid; grid-template-columns: 1fr 70px 14px; gap: 8px; align-items: center; font-size: 14px; }
+.sim-timings input { background: #0f2129; border: 1px solid #2b4f5e; border-radius: var(--radius-s); padding: 4px 6px; width: 100%; }
+.sim-timings em { font-style: normal; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .modes { margin-left: 0; }
+  .simbar { flex-wrap: wrap; }
+}

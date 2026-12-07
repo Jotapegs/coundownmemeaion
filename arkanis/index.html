@@ -19,8 +19,12 @@
         <p>Rotas de speedrun do grupo</p>
       </div>
     </div>
+    <div class="modes" role="group" aria-label="Modo">
+      <button type="button" id="mode-plan" aria-pressed="true">Planejar</button>
+      <button type="button" id="mode-sim" aria-pressed="false">Simular a run</button>
+    </div>
     <nav class="actions" aria-label="Plano">
-      <button type="button" data-act="example">Carregar exemplo</button>
+      <button type="button" data-act="example">Rota padrão</button>
       <button type="button" data-act="copy">Copiar plano em texto</button>
       <button type="button" data-act="export">Exportar</button>
       <label class="btn-like">Importar<input type="file" accept="application/json" data-act="import" hidden></label>
@@ -39,6 +43,22 @@
       </section>
 
       <section class="editor" id="editor" aria-live="polite"></section>
+
+      <section class="simpanel" id="sim-panel" aria-labelledby="sim-h">
+        <div class="section-head">
+          <h2 id="sim-h">Simulação</h2>
+          <span class="sim-clock"><span id="sim-time">00:00</span> de <span id="sim-total">00:00</span></span>
+        </div>
+        <p class="sim-result" id="sim-result"></p>
+        <ul class="sim-players" id="sim-players"></ul>
+        <h3>Eventos</h3>
+        <ol class="sim-events" id="sim-events"></ol>
+        <details class="sim-tdetails">
+          <summary>Tempos estimados</summary>
+          <p class="hint">Packs e bosses estão em tempo de 1 jogador: com mais gente, divide. Passo que mais de um jogador tem vira ponto de encontro.</p>
+          <div class="sim-timings" id="sim-timings"></div>
+        </details>
+      </section>
     </aside>
 
     <section class="mapwrap" id="mapwrap">
@@ -54,6 +74,7 @@
         <g id="layer-routes"></g>
         <g id="layer-pois"></g>
         <g id="layer-badges"></g>
+        <g id="layer-sim"></g>
       </svg>
 
       <div class="mapctl" role="group" aria-label="Zoom do mapa">
@@ -69,6 +90,21 @@
         <label><input type="checkbox" id="toggle-streams" checked> mostrar windstreams</label>
       </div>
 
+      <div class="simbar" role="group" aria-label="Controles da simulação">
+        <button type="button" id="sim-play">Reproduzir</button>
+        <button type="button" id="sim-restart">Do início</button>
+        <input type="range" id="sim-range" min="0" max="100" step="0.1" value="0" aria-label="Momento da run">
+        <label>Velocidade
+          <select id="sim-speed">
+            <option value="1">1x</option>
+            <option value="5">5x</option>
+            <option value="10" selected>10x</option>
+            <option value="20">20x</option>
+            <option value="40">40x</option>
+          </select>
+        </label>
+      </div>
+
       <div class="popover" id="popover" hidden></div>
     </section>
   </main>
@@ -77,5 +113,6 @@
 
   <script src="map-data.js"></script>
   <script src="app.js"></script>
+  <script src="sim.js"></script>
 </body>
 </html>

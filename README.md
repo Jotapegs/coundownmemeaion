@@ -15,3 +15,4 @@ Planejador de rotas da DG Arkanis para um grupo de 5. Cada jogador recebe uma se
 - Página estática em `arkanis/`, sem build
 - O plano fica salvo no navegador; dá para exportar e importar em JSON e copiar em texto para o Discord
 - Estrutura do mapa (corredores, windstreams, packs, kisks, bosses) em `arkanis/map-data.js`
+- Modo **Simular a run**: anima a run inteira com tempos estimados (editáveis), mostra o que cada jogador está fazendo e o log de eventos. Passos de pack/boss que mais de um jogador tem viram ponto de encontro.
