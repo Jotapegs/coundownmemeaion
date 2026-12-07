@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arkanis: rotas de speedrun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/kisk.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/kisk.webp" alt="" width="34" height="34">
+      <div>
+        <h1>Arkanis</h1>
+        <p>Rotas de speedrun do grupo</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Plano">
+      <button type="button" data-act="example">Carregar exemplo</button>
+      <button type="button" data-act="copy">Copiar plano em texto</button>
+      <button type="button" data-act="export">Exportar</button>
+      <label class="btn-like">Importar<input type="file" accept="application/json" data-act="import" hidden></label>
+      <button type="button" data-act="clear" class="danger">Limpar rotas</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <section class="roster" aria-labelledby="roster-h">
+        <div class="section-head">
+          <h2 id="roster-h">Grupo</h2>
+          <button type="button" class="ghost" id="show-all">Ver todas as rotas</button>
+        </div>
+        <ul id="players" class="players"></ul>
+      </section>
+
+      <section class="editor" id="editor" aria-live="polite"></section>
+    </aside>
+
+    <section class="mapwrap" id="mapwrap">
+      <svg id="map" viewBox="0 0 1200 1196" role="img" aria-label="Mapa da DG Arkanis com as rotas do grupo">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <image href="assets/arkanis.webp" x="0" y="0" width="1200" height="1196"/>
+        <g id="layer-streams"></g>
+        <g id="layer-routes"></g>
+        <g id="layer-pois"></g>
+        <g id="layer-badges"></g>
+      </svg>
+
+      <div class="mapctl" role="group" aria-label="Zoom do mapa">
+        <button type="button" data-zoom="in" aria-label="Aproximar">+</button>
+        <button type="button" data-zoom="out" aria-label="Afastar">−</button>
+        <button type="button" data-zoom="reset" aria-label="Mapa inteiro">⤢</button>
+      </div>
+
+      <div class="legend">
+        <span><i class="lg-walk"></i>a pé</span>
+        <span><i class="lg-stream"></i>windstream</span>
+        <span><i class="lg-tp"></i>teleporte</span>
+        <label><input type="checkbox" id="toggle-streams" checked> mostrar windstreams</label>
+      </div>
+
+      <div class="popover" id="popover" hidden></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="map-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
