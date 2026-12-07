@@ -216,6 +216,9 @@
     const sel = state.selected;
     const badges = [];
 
+    const segs = []; // trechos de rota já desenhados: os marcadores fogem deles
+    const addSegs = pts => { for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]]); };
+
     state.players.forEach((pl, idx) => {
       if (!pl.visible) return;
       const lane = (idx - (state.players.length - 1) / 2) * LANE;
@@ -230,6 +233,7 @@
             const d = toD(pts);
             el('path', { d, class: 'casing' }, g);
             el('path', { d, class: part.kind === 'stream' ? 'stream' : 'walk', stroke: pl.color }, g);
+            if (!dim) addSegs(pts);
             if (part.kind === 'walk') {
               arrowsAlong(pts, 80).forEach(a => el('path', {
                 d: 'M-5,-5L5,0L-5,5Z', fill: pl.color, stroke: '#061016', 'stroke-width': 1,
@@ -247,6 +251,14 @@
           el('path', { d, class: 'tp-casing' }, g);
           el('path', { d, class: 'tp', stroke: pl.color }, g);
           el('circle', { cx: a[0], cy: a[1], r: 5, fill: 'none', stroke: pl.color, 'stroke-width': 2 }, g);
+          if (!dim) {
+            const curve = [];
+            for (let t = 0; t <= 1.0001; t += 1 / 16) {
+              const u = 1 - t;
+              curve.push([u * u * a[0] + 2 * u * t * cx + t * t * b[0], u * u * a[1] + 2 * u * t * cy + t * t * b[1]]);
+            }
+            addSegs(curve);
+          }
         }
         // Com um jogador em foco, só os passos dele ganham marcador.
         if (leg.to && !dim) badges.push({ pl, leg, node: leg.poi.node });
@@ -256,47 +268,121 @@
     const focus = Boolean(sel);
     markRoutePois(focus ? badges : null);
 
-    // Distribui os marcadores de passo em anel ao redor de cada ponto.
     const byNode = {};
     badges.forEach(b => (byNode[b.node] = byNode[b.node] || []).push(b));
-    // O arco fica do lado oposto ao nome do ponto, para não cobrir o texto.
+    const placer = makePlacer(segs);
     Object.entries(byNode).forEach(([node, list]) => {
       const [x, y] = D.nodes[node];
       const poi = list[0].leg.poi;
-      const [lx, ly] = poi.label || [0, 1];
-      const center = Math.atan2(-ly, -lx);
-      const n = list.length;
-      const spacing = focus ? 34 : 21;
-      const r = Math.max(ringRadius(poi) + (focus ? 6 : 0), (n * spacing) / (Math.PI * 2 - 1.3));
-      const gap = spacing / r;
-      list.forEach((b, k) => {
-        const ang = center + (k - (n - 1) / 2) * gap;
-        const bx = x + Math.cos(ang) * r, by = y + Math.sin(ang) * r;
+      list.forEach(b => {
+        const pillW = focus ? verbWidth(b.leg.st.action) : 0;
+        const spot = placer.place(x, y, poi, focus ? 14 : 9.5, pillW);
         const cls = ['badge'];
         if (focus) cls.push('is-callout');
         if (b.leg.warn) cls.push('warn');
         if (hotStep && hotStep === b.leg.st.id) cls.push('is-hot');
         const g = el('g', { class: cls.join(' '), 'data-step': b.leg.st.id }, gB);
         el('title', {}, g).textContent = `${b.pl.name}, passo ${b.leg.i + 1}: ${ACTIONS[b.leg.st.action].label(b.leg.poi)}${b.leg.warn ? ` (${b.leg.warn})` : ''}`;
-        if (focus) drawCallout(g, b, bx, by, Math.cos(ang) >= -0.2);
+        if (focus) drawCallout(g, b, spot.x, spot.y, spot.toRight, pillW);
         else {
-          el('circle', { cx: bx.toFixed(1), cy: by.toFixed(1), r: 9.5, fill: b.pl.color }, g);
-          el('text', { x: bx.toFixed(1), y: (by + 0.5).toFixed(1) }, g).textContent = b.leg.i + 1;
+          el('circle', { cx: spot.x.toFixed(1), cy: spot.y.toFixed(1), r: 9.5, fill: b.pl.color }, g);
+          el('text', { x: spot.x.toFixed(1), y: (spot.y + 0.5).toFixed(1) }, g).textContent = b.leg.i + 1;
         }
       });
     });
   }
 
+  // ---------------------------------------------------------------- posição dos marcadores
+  // Testa posições ao redor do ponto e fica com a que menos cobre: linhas de rota,
+  // nomes do mapa, ícones e marcadores já colocados.
+  function makePlacer(segs) {
+    const labels = [...document.querySelectorAll('#layer-pois .poi-label')].map(t => {
+      const b = t.getBBox();
+      return [b.x - 3, b.y - 2, b.x + b.width + 3, b.y + b.height + 2];
+    });
+    const icons = D.pois.filter(p => p.type !== 'pack').map(p => {
+      const [x, y] = D.nodes[p.node];
+      return [x, y, { kisk: 20, boss: 24, start: 14 }[p.type]];
+    });
+    const placed = [];
+    const segDist = (px, py, s) => {
+      const dx = s[2] - s[0], dy = s[3] - s[1];
+      const L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, ((px - s[0]) * dx + (py - s[1]) * dy) / L)) : 0;
+      return Math.hypot(px - (s[0] + dx * t), py - (s[1] + dy * t));
+    };
+    const inBox = (px, py, b) => px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
+
+    function boxesFor(bx, by, R, pillW, toRight) {
+      const boxes = [[bx - R, by - R, bx + R, by + R]];
+      if (pillW) boxes.push(toRight ? [bx + 6, by - 11, bx + 6 + pillW, by + 11] : [bx - 6 - pillW, by - 11, bx - 6, by + 11]);
+      return boxes;
+    }
+
+    // Para de contar assim que passa do melhor custo já encontrado.
+    function cost(boxes, near, limit) {
+      let c = 0;
+      for (const b of boxes) {
+        if (b[0] < 0 || b[1] < 0 || b[2] > D.width || b[3] > D.height) c += 60;
+        for (let px = b[0]; px <= b[2] + 0.1; px += 5) {
+          if (c > limit) return c;
+          for (let py = b[1]; py <= b[3] + 0.1; py += 5) {
+            let dmin = 99;
+            for (const s of near) { const d = segDist(px, py, s); if (d < dmin) dmin = d; }
+            if (dmin < 8) c += (8 - dmin) * 3;
+            if (labels.some(l => inBox(px, py, l))) c += 14;
+            if (icons.some(([ix, iy, ir]) => Math.hypot(px - ix, py - iy) < ir)) c += 10;
+            if (placed.some(p => inBox(px, py, p))) c += 80;
+          }
+        }
+      }
+      return c;
+    }
+
+    return {
+      place(x, y, poi, R, pillW) {
+        const base = ringRadius(poi) + (pillW ? 6 : 0);
+        const reach = base + R + (pillW || 0) + 30;
+        const near = segs.filter(s => segDist(x, y, s) < reach);
+        const [lx, ly] = poi.label || [0, 1];
+        const prefer = Math.atan2(-ly, -lx);
+        let best = null;
+        for (let k = 0; k < 24; k++) {
+          const ang = (k / 24) * Math.PI * 2;
+          for (const r of [base, base + 10, base + 22]) {
+            const bx = x + Math.cos(ang) * r, by = y + Math.sin(ang) * r;
+            for (const toRight of pillW ? [true, false] : [true]) {
+              const boxes = boxesFor(bx, by, R, pillW, toRight);
+              let diff = Math.abs(ang - prefer) % (Math.PI * 2);
+              if (diff > Math.PI) diff = Math.PI * 2 - diff;
+              const extra = diff * 2 + (r - base) * 0.35 + (pillW && toRight !== (Math.cos(ang) >= 0) ? 6 : 0);
+              const c = extra + cost(boxes, near, best ? best.c - extra : Infinity);
+              if (!best || c < best.c) best = { c, x: bx, y: by, toRight, boxes };
+            }
+          }
+        }
+        best.boxes.forEach(b => placed.push([b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2]));
+        return best;
+      }
+    };
+  }
+
   // Marcador do jogador em foco: número grande + etiqueta com a ação.
   const VERB = { kill: 'Limpar', activate: 'Ativar', tp: 'Teleporte', boss: 'Matar', wait: 'Esperar', goto: 'Ir até' };
-  function drawCallout(g, b, bx, by, toRight) {
-    const tag = el('g', {}, g);
-    const txt = el('text', { class: 'callout-text', y: by + 0.5 }, tag);
-    txt.textContent = VERB[b.leg.st.action];
-    const w = txt.getComputedTextLength() + 20;
+  const verbW = {};
+  function verbWidth(action) {
+    if (!verbW[action]) {
+      const t = el('text', { class: 'callout-text', x: -999, y: -999 }, $('#layer-badges'));
+      t.textContent = VERB[action];
+      verbW[action] = t.getComputedTextLength() + 20;
+      t.remove();
+    }
+    return verbW[action];
+  }
+  function drawCallout(g, b, bx, by, toRight, w) {
     const px = toRight ? bx + 6 : bx - 6 - w;
-    tag.insertBefore(el('rect', { x: px, y: by - 11, width: w, height: 22, rx: 11, class: 'callout-pill', stroke: b.pl.color }), txt);
-    txt.setAttribute('x', toRight ? px + w / 2 + 5 : px + w / 2 - 5);
+    el('rect', { x: px, y: by - 11, width: w, height: 22, rx: 11, class: 'callout-pill', stroke: b.pl.color }, g);
+    el('text', { class: 'callout-text', x: toRight ? px + w / 2 + 5 : px + w / 2 - 5, y: by + 0.5 }, g).textContent = VERB[b.leg.st.action];
     el('circle', { cx: bx, cy: by, r: 14, fill: b.pl.color, class: 'callout-dot' }, g);
     el('text', { x: bx, y: by + 0.5, class: 'callout-num' }, g).textContent = b.leg.i + 1;
   }

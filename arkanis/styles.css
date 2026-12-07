@@ -245,7 +245,7 @@ button.danger:hover { border-color: var(--ember); }
 
 .badge.is-callout { cursor: default; }
 .callout-pill { fill: rgba(6, 16, 22, .92); stroke-width: 1.5; }
-.badge .callout-text { font: 600 13px var(--font-ui); fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#layer-badges .callout-text { font: 600 13px var(--font-ui); fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .badge .callout-dot { stroke: #061016; stroke-width: 2.5; }
 .badge .callout-num { font: 700 15px var(--font-ui); fill: #0c1418; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .badge.is-hot .callout-dot { stroke: #fff; stroke-width: 3.5; }
